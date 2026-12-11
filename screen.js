@@ -1,5 +1,5 @@
 const app=document.querySelector('#app');
-let local, v, device, measured;
+let local, v, device, measured, mode='chips';
 const emit=data=>parent.postMessage(data,location.origin);
 const patch=p=>emit({kind:'patch',patch:p});
 const go=id=>emit({kind:'scene',id});
@@ -17,6 +17,10 @@ const agent=t=>'<p class="agent">'+esc(t)+'</p>';
 const bubble=t=>'<div class="bubble" data-size="реплика">'+esc(t)+'</div>';
 const field=(ph,aria)=>'<div class="field"'+size(v.field)+'><input id="input" type="text" aria-label="'+aria+'" placeholder="'+esc(ph)+'" value="'+esc(local.input)+'"></div>';
 function chip(name,cmd,selected,multi,locked=false){
+ if(v.id==='ours'&&mode!=='chips'){
+  const marker=mode==='compact'?'<span class="square">'+(selected?icon('check',11):'')+'</span>':mode==='checklist'?'<span class="listmark">'+(selected?icon('check',17):'')+'</span>':selected?icon('check',15):'';
+  return '<button class="selector-option" data-cmd="'+cmd+'" data-value="'+esc(name)+'" aria-pressed="'+selected+'"'+(locked?' disabled':'')+size(selectorModes[mode].height)+'>'+marker+esc(name)+'</button>';
+ }
  const show=selected||(multi&&v.prodStyle);
  return '<button class="chip '+(selected?'sel':'')+'" data-cmd="'+cmd+'" data-value="'+esc(name)+'" aria-pressed="'+selected+'"'+(locked?' disabled':'')+size(v.choice)+'>'+(show?icon(v.prodStyle?'circle':'check',14):'')+esc(name)+'</button>';
 }
@@ -26,8 +30,9 @@ function head(){
  return '<header><div class="top"><span class="back">'+icon('back',20)+'</span><span class="prop-icon">'+icon('home',18)+'</span><strong class="property-name">'+(local.scene==='start'?'New property':'Property in New York, NY')+'</strong><span class="stage">'+(['tour','pay','price'].includes(local.scene)?'2':'1')+'/4</span><span class="menudot">'+icon('menu',18)+'</span></div>'+progress()+'<nav class="rail" aria-label="Property tabs"'+size(v.rail)+'>'+tabs.map((t,i)=>'<button data-cmd="tab" data-value="'+t+'" class="'+(local.tab===t?'selected':'')+'" aria-pressed="'+(local.tab===t)+'"'+(local.tab===t?size(v.tab):'')+'>'+icon(t==='Chat'?'chat':t==='Listing'?'list':'mail',16)+(t==='Listing'&&v.warm?'<i class="dot"></i>':'')+t+'</button>').join('')+'</nav></header>';
 }
 const petNames=['Cats','Small dogs','Large dogs'], amenities=['Pet-friendly','Pool','In-unit laundry','Parking','Air conditioning'];
-function choices(names){return row(names.map(x=>chip(x,'pick',local.picked===x,false,!!local.picked)).join(''));}
-function toggles(names,key){return row(names.map(x=>chip(x,key,local[key].includes(x),true)).join(''));}
+function selectorRow(items){return '<div class="row selector-row">'+items+'</div>';}
+function choices(names){return selectorRow(names.map(x=>chip(x,'pick',local.picked===x,false,!!local.picked)).join(''));}
+function toggles(names,key){return selectorRow(names.map(x=>chip(x,key,local[key].includes(x),true)).join(''));}
 function screen(){
  switch(local.scene){
  case 'start':return agent("Hi 👋 I'm Nmbr's AI agent — let's get your property rented.")+card('pin','Add your property location',field(v.id==='misha'||v.id==='ours'?'Zillow link, address or ZIP':'Drop a Zillow link, an address, or a ZIP code','Address or ZIP')+row(btn('Continue','address')+btn('See how Nmbr works','tour','soft')));
@@ -36,21 +41,21 @@ function screen(){
  case 'baths':return bubble('Entire place.')+agent('Got it. Let’s add a few details about your place.')+card('bath','How many bathrooms?',choices(['0.5 ba','1 ba','1.5 ba','2 ba','2.5 ba','3+ ba']));
  case 'amenities':return bubble('2 ba')+card('amen','Any amenities to include?',local.manual?hint('Select the amenities you offer.')+toggles(amenities,'amen')+row(btn('Continue','amen-submit')):field('pet-friendly, pool, in-unit laundry','Amenities')+row(btn('Continue','amen-submit')+btn('Select manually','manual','soft')));
  case 'pets':return agent('Thanks. Let’s finish the listing details.')+bubble('No additional amenities.')+card('paw','Which pets do you allow?',hint('Tap the pets you allow, then Continue.')+toggles(petNames,'pets')+row(btn(local.pets.length?'Continue':'Allow all pets','pet-submit')+btn('No pets','none','soft')));
- case 'price':return bubble('Balance both.')+card('info','Find the price that rents',hint('Starting rent per month')+'<div class="price-row"><button data-cmd="minus" aria-label="Lower rent by 50" class="chip step"'+size(v.choice)+'>−</button><strong>$'+local.price.toLocaleString('en-US')+'</strong><button data-cmd="plus" aria-label="Raise rent by 50" class="chip step"'+size(v.choice)+'>+</button><button class="chip" data-cmd="typical"'+(local.price===6000?' disabled':'')+size(v.choice)+'>Match typical</button></div>'+hint('Typical rent: $6,000/month')+stack(btn('Put price on autopilot','autopilot')+btn('List at this price','price-submit','soft'))+'<button class="inline" data-cmd="learn">How autopilot works ›</button>');
+ case 'price':return bubble('Balance both.')+card('info','Find the price that rents',hint('Starting rent per month')+'<div class="price-row"><button data-cmd="minus" aria-label="Lower rent by 50" class="chip step"'+size(v.choice)+'>−</button>'+(v.id==='sasha'?'<input id="price-edit" aria-label="Starting rent per month" inputmode="numeric" value="$'+local.price.toLocaleString('en-US')+'">':'<strong>$'+local.price.toLocaleString('en-US')+'</strong>')+'<button data-cmd="plus" aria-label="Raise rent by 50" class="chip step"'+size(v.choice)+'>+</button><button class="chip" data-cmd="typical"'+(local.price===6000?' disabled':'')+size(v.choice)+'>Match typical</button></div>'+hint('Typical rent: $6,000/month')+stack(btn('Put price on autopilot','autopilot')+btn('List at this price','price-submit','soft'))+'<button class="inline" data-cmd="learn"'+(v.id==='sasha'?size(device==='phone'?26.25:28):'')+'>How autopilot works ›</button>');
  case 'tour':return bubble('How do you keep demand moving?')+'<section class="card"><p class="counter">How Nmbr works · 2 of 9</p><h3>Nmbr keeps improving your launch</h3>'+hint('We monitor demand 24/7, strengthen the listing, boost visibility, and send you a daily summary of the results we achieved for your listing.')+row(btn('Continue','pay')+btn('Skip to the end','pay','soft'))+'</section>';
  case 'pay':return '<section class="card"><h3>Let’s rent out your 2bd apartment sooner.</h3><div class="benefit">'+icon('photo')+'<div><strong>Reach more renters</strong><small>Promotion &amp; improved photos</small></div></div><div class="benefit">'+icon('calendar')+'<div><strong>Turn interest into viewings</strong><small>24/7 replies, pre-screening &amp; scheduling</small></div></div>'+btn('See a landlord’s story','story','link',icon('next',14))+'<p class="money">$499 total · <strong>$49 today</strong> + $450 in 7 days</p>'+btn('Start for $49 today','checkout','pay')+'<div class="shortnote"><strong>Try it for 7 days.</strong> $49 back on request.</div></section>';
  }
 }
 function panel(){return '<div class="panel"><section><div class="photohead"><img src="assets/property.jpg" alt="Property interior"><div><strong>New York, NY 10006</strong><p>$'+local.price.toLocaleString('en-US')+'/month</p></div></div></section><section><h3>Before you publish</h3><div class="progress"></div><p class="quiet">Address · Rent · Rooms</p><p><span class="tag">+ Photos</span> <span class="tag">+ Move-in date</span></p></section><section><h3>Lease terms</h3><p class="quiet">Pet policy</p><p>'+esc(local.pets.join(', ')||'Not set')+'</p></section></div>';}
 const placeholders={start:'Zillow link, address or ZIP',duplicate:'How many bathrooms?',room:'Entire place or room?',baths:'How many bathrooms?',amenities:'Any amenities to include?',pets:'Which pets do you allow?',price:'Message',tour:'Message',pay:'Message'};
-function composer(){return '<footer class="bottom">'+(local.attach?'<p class="result">Photo attachment preview · local demo</p>':'')+'<div class="compose"'+size(v.composer+(v.id==='misha'||v.prodStyle?'*':''))+'><button data-cmd="attach" aria-label="Show attachment control">'+icon('plus',20)+'</button><textarea id="draft" rows="1" aria-label="Chat message" placeholder="'+(local.record?'Recording preview…':placeholders[local.scene])+'">'+esc(local.draft)+'</textarea><button data-cmd="submit" class="'+(local.draft?'has-draft':'')+'" aria-label="'+(local.draft?'Send message':local.record?'Stop recording preview':'Preview microphone')+'">'+(local.draft?icon('send',17):local.record?'■':icon('mic',19))+'</button></div><div class="guest">'+icon('user',13)+'<b>Sign in</b> to keep your listing</div></footer>';}
+function composer(){return '<footer class="bottom">'+(local.attach?'<p class="result">Photo attachment preview · local demo</p>':'')+'<div class="compose"'+size(v.composer+(v.id==='misha'||v.id==='prod'?'*':''))+'><button data-cmd="attach" aria-label="Show attachment control">'+icon('plus',20)+'</button><textarea id="draft" rows="1" aria-label="Chat message" placeholder="'+(local.record?'Recording preview…':placeholders[local.scene])+'">'+esc(local.draft)+'</textarea><button data-cmd="submit" class="'+(local.draft?'has-draft':'')+'" aria-label="'+(local.draft?'Send message':local.record?'Stop recording preview':'Preview microphone')+'">'+(local.draft?icon('send',17):local.record?'■':icon('mic',19))+'</button></div><div class="guest">'+icon('user',13)+'<b>Sign in</b> to keep your listing</div></footer>';}
 function draw(m){
  const old=local, oldFocus=document.activeElement, focus=oldFocus?.id, cmdFocus=oldFocus?.dataset?.cmd, valueFocus=oldFocus?.dataset?.value;
  const sel=focus==='draft'||focus==='input'?[oldFocus.selectionStart,oldFocus.selectionEnd]:null;
  const feed=app.querySelector('.feed'),scroll=feed?.scrollTop||0;
- local=m.state;device=m.device;measured=m.measured;v=spec(m.id,device);
+ local=m.state;mode=m.id==='ours'&&Object.hasOwn(selectorModes,m.mode)?m.mode:'chips';device=m.device;measured=m.measured;v=spec(m.id,device);
  if(v.id==='ours'&&m.white)Object.assign(v,{warm:false,canvas:'#fff',bubble:'#F5F5EF'});
- document.body.className=[v.id,v.prodStyle?'prod':'',device,v.warm?'warm':'',measured?'marked':''].join(' ');
+ document.body.className=['mode-'+mode,v.id,v.prodStyle?'prod':'',device,v.warm?'warm':'',measured?'marked':''].join(' ');
  for(const k of ['action','choice','pay','link','field','tab','rail','composer','canvas','bubble','off','on','soft'])document.body.style.setProperty('--'+k,typeof v[k]==='number'?v[k]+'px':v[k]);
  const tab=local.tab==='Listing'&&device==='laptop'?'Chat':local.tab;
  const frame=tab==='Chat'?screen():tab==='Listing'?panel():'<div class="empty"><h3>Tenant inquiries will show up here</h3>'+hint('Publish your listing to start receiving inquiries.')+btn('Continue in chat','chat')+'</div>';
@@ -86,6 +91,12 @@ function submitted(){if(local.draft.trim())patch({reply:local.draft.trim(),draft
 app.addEventListener('input',e=>{if(e.target.id==='draft'||e.target.id==='input'){
  const key=e.target.id,value=e.target.value;edit(key,value);emit({kind:'edit',key,value});
 }});
+app.addEventListener('change',e=>{
+ if(e.target.id!=='price-edit')return;
+ const value=Number(e.target.value.replace(/[$, ]/g,''));
+ if(Number.isFinite(value)&&value>=50)patch({price:Math.round(value)});
+ else e.target.value='$'+local.price.toLocaleString('en-US');
+});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='draft'){e.preventDefault();submitted();}else if(e.key==='Enter'&&e.target.id==='input'){e.preventDefault();app.querySelector('button[data-cmd="address"],button[data-cmd="amen-submit"]')?.click();}});
 app.addEventListener('click',e=>{
  const b=e.target.closest('button[data-cmd]');if(!b||b.disabled)return;const cmd=b.dataset.cmd,val=b.dataset.value;

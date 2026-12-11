@@ -3,8 +3,14 @@ const versions = [
   {id:'misha', name:'Макет Миши', source:'Предложение · 11 декабря', action:40, choice:36, pay:40, field:40, tab:36, rail:44, composer:55},
   {id:'prod', name:'Прод', source:'nmbr.homes · 11 декабря', action:34, choice:34, pay:46, field:38, tab:44, rail:48, composer:55},
   {id:'ours', name:'Наш вариант', source:'Предложение из обсуждения', action:40, choice:40, pay:40, field:40, tab:40, rail:40, composer:55},
-  {id:'sasha', name:'Вариант Саши', source:'PR #822 · 11 декабря', action:40, choice:40, pay:52, field:44, tab:44, rail:48, composer:55}
+  {id:'sasha', name:'Вариант Саши', source:'PR #822 · 11 декабря', action:40, choice:40, pay:52, field:44, tab:44, rail:48, composer:60}
 ];
+const selectorModes={
+  chips:{name:'Плашки',height:40,off:'#F0F0F1',on:'#191C30',free:'Серая плашка',chosen:'Тёмная плашка с белой галочкой',layout:'В ряд с переносом',none:'Розовая кнопка'},
+  outline:{name:'Контур · Серёжа',height:40,off:'#FFFFFF',on:'#F5E9EF',free:'Белая кнопка с обводкой',chosen:'Розовый фон, сливовая галочка',layout:'В ряд, действия под разделителем',none:'Текстовая кнопка без заливки'},
+  checklist:{name:'Список с галочками',height:48,off:'#FFFFFF',on:'#FFFFFF',free:'Серый пустой круг',chosen:'Зелёная галочка слева',layout:'Один пункт на строку',none:'Розовая кнопка'},
+  compact:{name:'Компактная сетка',height:32,off:'#FFFFFF',on:'#FFFFFF',free:'Пустой квадрат у подписи',chosen:'Тёмный квадрат с белой галочкой',layout:'Две колонки, строка 32 px',none:'Розовая кнопка'}
+};
 const screens = {
   start:['Адрес','Начало чата','Поле адреса и два действия в одной карточке. Введите ZIP или откройте тур.'],
   duplicate:['Развилка','Продолжение объявления','Два действия на всю ширину. Сравните фон вторичной кнопки и иконку перехода.'],
@@ -16,17 +22,28 @@ const screens = {
   tour:['Тур','Середина чата','Длинная реплика, текст карточки, основное и вторичное действие.'],
   pay:['Оплата','Пейвол','Полноширинная кнопка оплаты, текстовая ссылка и цена из примера Миши.']
 };
-const labels = {noPets:'No pets',step:'Кнопки −/+',disabled:'Недоступный выбор',action:'Основное действие',soft:'Вторичное действие',pay:'Кнопка оплаты',choice:'Быстрый ответ',off:'Селектор без выбора',on:'Выбранный селектор',field:'Поле в карточке',tab:'Активная вкладка',rail:'Полоса вкладок',bubble:'Реплика пользователя',composer:'Нижнее поле',canvas:'Фон чата',gap:'Зазор между кнопками',link:'Ссылка в пейволе'};
-const sceneRoles={price:['step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
+const labels = {priceField:'Поле цены',inlineLink:'How autopilot works',composerIcon:'Плюс и микрофон',menu:'Кнопка меню',signIn:'Плашка Sign in',noPets:'No pets',step:'Кнопки −/+',disabled:'Недоступный выбор',action:'Основное действие',soft:'Вторичное действие',pay:'Кнопка оплаты',choice:'Быстрый ответ',off:'Селектор без выбора',on:'Выбранный селектор',field:'Поле в карточке',tab:'Активная вкладка',rail:'Полоса вкладок',bubble:'Реплика пользователя',composer:'Нижнее поле',canvas:'Фон чата',gap:'Зазор между кнопками',link:'Ссылка в пейволе'};
+const sceneRoles={price:['priceField','inlineLink','step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
 function spec(id,device){
   const v={...versions.find(item=>item.id===id)};
   const prodStyle=id==='prod'||id==='sasha';
   if(prodStyle&&device==='laptop') Object.assign(v,{action:36,choice:36,pay:48,field:40});
+  if(id==='sasha'&&device==='laptop')v.composer=56;
   const warm=prodStyle||id==='ours';
   const link=id==='misha'?40:device==='phone'&&prodStyle?(id==='sasha'?48:42):44;
   return {...v,prodStyle,link,warm,canvas:warm?'#F5F5EF':'#FFFFFF',bubble:warm?'#FFFFFF':id==='misha'?'#F0F0F1':'#F5F5EF',soft:prodStyle?'#EDEDED':'#F2EAEF',off:prodStyle||id==='ds'?'#EDEDED':'#F0F0F1',on:id==='ds'?'#F2EAEF':prodStyle?'#7F315B':'#191C30'};
 }
-function detail(role,v,device){
+function detail(role,v,device,mode='chips'){
+  if (v.id==='ours'&&['choice','off','on'].includes(role)){
+    const m=selectorModes[mode],on=role==='on';
+    return {val:m.height+' px',bg:on?m.on:m.off,note:on?m.chosen:m.free};
+  }
+  if(v.id==='ours'&&role==='noPets'&&mode==='outline')return {val:'40 px · действие',bg:'#FFFFFF',note:'без заливки · сразу подтверждает'};
+  if(['priceField','inlineLink','composerIcon','menu','signIn'].includes(role)){
+    if(v.id!=='sasha')return {val:'—',note:'размер отдельно не сверялся'};
+    const phone=device==='phone', sizes={priceField:phone?36:32,inlineLink:phone?26.25:28,composerIcon:phone?40:36,menu:44,signIn:24};
+    return {val:sizes[role]+' px',note:role==='priceField'?'поле md':role==='inlineLink'?'кнопка sm':'замер превью'};
+  }
   const dims={step:v.choice,disabled:v.choice,action:v.action,soft:v.action,choice:v.choice,off:v.choice,on:v.choice,pay:v.pay,field:v.field,tab:v.tab,rail:v.rail,composer:v.composer};
   const bg={action:'#7F315B',pay:'#7F315B',soft:v.soft,choice:v.off,off:v.off,on:v.on,field:'#FFFFFF',tab:'#FFFFFF',bubble:v.bubble,composer:'#FFFFFF',canvas:v.canvas};
   let val=dims[role]+' px', note='';
@@ -37,6 +54,7 @@ function detail(role,v,device){
   if(role==='link')val=v.link+' px'+(v.id==='ours'?'²':'');
   if(role==='noPets')return {val:v.action+' px · действие',bg:v.soft,note:'сразу подтверждает'};
   if(role==='composer')note=v.id==='misha'?'для сравнения²':v.prodStyle?'ориентир, SDK':'одна строка';
+  if(role==='composer'&&v.id==='sasha')note='замер превью · строка от верха 16 px';
   if(role==='on')note='с галочкой';
   if(role==='off')note=v.prodStyle?'контурная галочка':'без галочки';
   return {val, bg:bg[role],note};
