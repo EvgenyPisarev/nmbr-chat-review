@@ -34,3 +34,5 @@
 .mode-checks .selector-option[aria-pressed=true]{color:white;background:#191c30}
  .checkmark-circle{display:inline-flex;font-size:1em;flex:none}
 .mode-grayCheck .selector-option[aria-pressed=true]{color:#191c30;background:#f0f0f1}
+
+.ours.mode-grayCheck .selector-option:disabled,.prod .chip[data-cmd=pick]:disabled{opacity:1;color:#909090;background:#f1f1f1}

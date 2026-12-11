@@ -7,6 +7,8 @@ const versions = [
 ];
 // Comparison proposal based on the pinned listing profile, with four additional lg roles.
 const listingRoles={action:'lg',soft:'lg',pay:'3xl',choice:'lg',off:'lg',link:'lg',priceField:'lg',inlineLink:'lg',field:'lg'};
+const chatKitCheck={"check-circle": "<svg aria-hidden=\"true\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4ZM2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12ZM16.0755 7.93219C16.5272 8.25003 16.6356 8.87383 16.3178 9.32549L11.5678 16.0755C11.3931 16.3237 11.1152 16.4792 10.8123 16.4981C10.5093 16.517 10.2142 16.3973 10.0101 16.1727L7.51006 13.4227C7.13855 13.014 7.16867 12.3816 7.57733 12.0101C7.98598 11.6386 8.61843 11.6687 8.98994 12.0773L10.6504 13.9039L14.6822 8.17451C15 7.72284 15.6238 7.61436 16.0755 7.93219Z\" fill=\"currentColor\"></path></svg>", "check-circle-filled": "<svg aria-hidden=\"true\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12ZM16.0755 7.93219C15.6238 7.61436 15 7.72284 14.6822 8.17451L10.6504 13.9039L8.98994 12.0773C8.61843 11.6687 7.98598 11.6386 7.57733 12.0101C7.16867 12.3816 7.13855 13.014 7.51006 13.4227L10.0101 16.1727C10.2142 16.3973 10.5093 16.517 10.8123 16.4981C11.1152 16.4792 11.3931 16.3237 11.5678 16.0755L16.3178 9.32549C16.6356 8.87383 16.5272 8.25003 16.0755 7.93219Z\" fill=\"currentColor\"></path></svg>", "check": "<svg aria-hidden=\"true\" width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path fill-rule=\"evenodd\" d=\"M18.063 5.674a1 1 0 0 1 .263 1.39l-7.5 11a1 1 0 0 1-1.533.143l-4.5-4.5a1 1 0 1 1 1.414-1.414l3.647 3.647 6.82-10.003a1 1 0 0 1 1.39-.263Z\" clip-rule=\"evenodd\"></path></svg>"};
+const grayChoiceMark=()=>chatKitCheck['check-circle'];
 const defaultSelector='grayCheck';
 // Each SDK profile maps a size token to [phone, laptop] heights in CSS pixels.
 const sashaScale={sm:[26.25,28],md:[36,32],lg:[40,36],xl:[44,40],'2xl':[48,44],'3xl':[52,48]};
@@ -42,7 +44,7 @@ function sizeClassFor(id,role,mode=defaultSelector){
   return id==='ds'?entry[2]:entry[1];
 }
 const selectorModes={
-  grayCheck:{name:'Серые плашки с галочкой',off:'#F0F0F1',on:'#F0F0F1',free:'Серая плашка без иконки',chosen:'Серая плашка с галочкой ChatKit',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
+  grayCheck:{name:'Серые плашки с галочкой',off:'#F0F0F1',on:'#F0F0F1',free:'Серая плашка без иконки',chosen:'Галочка в контурном круге ChatKit',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
   checks:{name:'Иконки с галочками',off:'#F0F0F1',on:'#191C30',free:'Контурная галочка в круге',chosen:'Заполненный круг с галочкой',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
   chips:{name:'Плашки',off:'#F0F0F1',on:'#191C30',free:'Серая плашка',chosen:'Тёмная плашка с белой галочкой',layout:'В ряд с переносом',none:'Розовая кнопка'},
   outline:{name:'Контур · Серёжа',off:'#FFFFFF',on:'#F5E9EF',free:'Белая кнопка с обводкой',chosen:'Розовый фон, сливовая галочка',layout:'В ряд, действия под разделителем',none:'Текстовая кнопка без заливки'},
@@ -53,6 +55,7 @@ const screens = {
   start:['Адрес','Начало чата','Поле адреса и два действия в одной карточке. Введите ZIP или откройте тур.'],
   duplicate:['Развилка','Продолжение объявления','Два действия на всю ширину. Сравните фон вторичной кнопки и иконку перехода.'],
   room:['Тип жилья','Быстрый ответ','Нажмите Entire place или Room. Сравните высоту кнопки и отправленной реплики.'],
+  answered:['После ответа','Отвеченные карточки','Галочка отмечает отправленный ответ в каждой карточке.'],
   baths:['Ванные','Ряд быстрых ответов','Шесть вариантов показывают перенос на вторую строку и состояние после ответа.'],
   amenities:['Удобства','Поле и ручной выбор','Сравните поле в карточке с нижним полем чата. Select manually открывает мультиселектор.'],
   pets:['Питомцы','Мультиселектор','Выберите типы питомцев и нажмите Continue. Кнопка No pets сразу отправляет ответ.'],
@@ -61,7 +64,7 @@ const screens = {
   pay:['Оплата','Пейвол','Полноширинная кнопка оплаты, текстовая ссылка и цена из примера Миши.']
 };
 const labels = {priceField:'Поле цены',inlineLink:'How autopilot works',composerIcon:'Плюс и микрофон',menu:'Кнопка меню',signIn:'Плашка Sign in',noPets:'No pets',step:'Кнопки −/+',disabled:'Недоступный выбор',action:'Основное действие',soft:'Вторичное действие',pay:'Кнопка оплаты',choice:'Быстрый ответ',off:'Селектор без выбора',on:'Выбранный селектор',field:'Поле в карточке',tab:'Активная вкладка',rail:'Полоса вкладок',bubble:'Реплика пользователя',composer:'Нижнее поле',canvas:'Фон чата',gap:'Зазор между кнопками',link:'Ссылка в пейволе'};
-const sceneRoles={price:['priceField','inlineLink','step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
+const sceneRoles={answered:['choice','bubble'],price:['priceField','inlineLink','step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
 function selectorHeight(mode,choiceHeight){return selectorModes[mode].height??choiceHeight;}
 function spec(id,device,largePay=true,scene){
   const v={...versions.find(item=>item.id===id)};
