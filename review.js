@@ -13,7 +13,7 @@ function setMode(value){
 }
 const zoom=$('#zoom');
 const dims=()=>device==='phone'?[393,690]:[1440,840];
-function syncUrl(){const p=new URLSearchParams({scene:state.scene,device,version:current});p.set('selector',mode);history.replaceState(null,'','?'+p);}
+function syncUrl(){const p=new URLSearchParams({scene:state.scene,device,version:current});p.set('selector',mode);history.replaceState(null,'','?'+p+location.hash);}
 function send(frame){if(frame.contentWindow)frame.contentWindow.postMessage({kind:'render',id:frame.dataset.id,device,state,measured,white,mode},location.origin);}
 function broadcast(){document.querySelectorAll('iframe').forEach(send);}
 function grid(){
@@ -26,14 +26,15 @@ function grid(){
 }
 function scale(el){const f=el.querySelector('iframe');const [w,h]=dims();const z=el.clientWidth/w;if(!z)return;Object.assign(f.style,{width:w+'px',height:h+'px',transform:'scale('+z+')'});el.style.height=(h*z)+'px';el.closest('article').querySelector('.scale').textContent=w+' × '+h+' · '+Math.round(z*100)+'%';}
 const observer=new ResizeObserver(entries=>entries.forEach(e=>scale(e.target)));
+const sashaSizeClass = {priceField:'md',action:'lg',soft:'lg',noPets:'lg',choice:'lg',off:'lg',on:'lg',step:'lg',disabled:'lg',field:'xl',link:'2xl',pay:'3xl'};
 function table(){
  $('#modeRows').innerHTML=Object.entries(selectorModes).map(([key,m])=>'<tr><th scope="row"><button type="button" class="mode-preview" aria-pressed="'+(mode===key)+'" data-mode="'+key+'">'+m.name+'</button></th><td>'+m.free+'</td><td>'+m.chosen+'</td><td>'+m.layout+' · '+m.height+' px</td><td>'+m.none+'</td></tr>').join('');
 
  const common=['tab','rail','composer','composerIcon','menu','signIn','canvas'];const roles=$('#all').checked?Object.keys(labels):[...new Set([...sceneRoles[state.scene],...common])];
- $('.catalog:not(.selector-comparison) thead').innerHTML='<tr><th>Элемент</th>'+versions.map(v=>'<th>'+v.name+'</th>').join('')+'</tr>';
- $('.catalog:not(.selector-comparison) tbody').innerHTML=roles.map(r=>'<tr><th scope="row">'+labels[r]+'</th>'+versions.map(item=>{
+ $('#element-comparison thead').innerHTML='<tr><th>Элемент</th>'+versions.map(v=>'<th scope="col">'+(v.id==='sasha'?'<a href="#sasha-sizes">'+v.name+'</a>':v.name)+'</th>').join('')+'</tr>';
+ $('#element-comparison tbody').innerHTML=roles.map(r=>'<tr><th scope="row">'+labels[r]+'</th>'+versions.map(item=>{
  let v=spec(item.id,device);if(v.id==='ours'&&white)Object.assign(v,{canvas:'#FFFFFF',bubble:'#F5F5EF',warm:false});
- let d=detail(r,v,device,mode);return '<td><span class="num">'+(d.bg?'<i class="swatch" style="background:'+d.bg+'" title="'+d.bg+'"></i>':'')+d.val+'</span><small>'+(d.bg||'')+' '+d.note+'</small></td>';}).join('')+'</tr>').join('');
+ let d=detail(r,v,device,mode);const sizeClass=item.id==='sasha'&&sashaSizeClass[r];return '<td><span class="num">'+(d.bg?'<i class="swatch" style="background:'+d.bg+'" title="'+d.bg+'"></i>':'')+(sizeClass?'<code>'+sizeClass+'</code> · ':'')+d.val+'</span><small>'+(d.bg||'')+' '+d.note+'</small></td>';}).join('')+'</tr>').join('');
 }
 function controls(){
  $('.devices').innerHTML=[['phone','Телефон','393 px','mobile'],['laptop','Ноутбук','1440 px','laptop']].map(([key,title,size,symbol])=>'<button data-device="'+key+'" aria-pressed="'+(key===device)+'">'+icon(symbol,16)+title+' <small>'+size+'</small></button>').join('');
