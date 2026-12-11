@@ -18,7 +18,7 @@ const bubble=t=>'<div class="bubble" data-size="реплика">'+esc(t)+'</div>
 const field=(ph,aria)=>'<div class="field"'+size(v.field)+'><input id="input" type="text" aria-label="'+aria+'" placeholder="'+esc(ph)+'" value="'+esc(local.input)+'"></div>';
 function chip(name,cmd,selected,multi,locked=false){
  if(v.id==='ours'&&mode!=='chips'){
-  const marker=mode==='grayCheck'?(selected?grayChoiceMark():''):mode==='checks'?'<span class="checkmark-circle">'+chatKitCheck[selected?'check-circle-filled':'check-circle']+'</span>':mode==='compact'?'<span class="square">'+(selected?icon('check',11):'')+'</span>':mode==='checklist'?'<span class="listmark">'+(selected?icon('check',17):'')+'</span>':selected?icon('check',15):'';
+  const marker=mode==='grayCheck'?(selected?grayChoiceMark(locked):''):mode==='checks'?'<span class="checkmark-circle">'+chatKitCheck[selected?'check-circle-filled':'check-circle']+'</span>':mode==='compact'?'<span class="square">'+(selected?icon('check',11):'')+'</span>':mode==='checklist'?'<span class="listmark">'+(selected?icon('check',17):'')+'</span>':selected?icon('check',15):'';
   return '<button class="selector-option" data-cmd="'+cmd+'" data-value="'+esc(name)+'" aria-pressed="'+selected+'"'+(locked?' disabled':'')+size(selectorHeight(mode,v.choice))+'>'+marker+esc(name)+'</button>';
  }
  const show=selected||(multi&&v.prodStyle);
