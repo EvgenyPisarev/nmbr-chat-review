@@ -36,7 +36,8 @@ function classTables(){
  $('#scaleRows').innerHTML=sizes.map(key=>'<tr><th scope="row"><code>'+key+'</code></th>'+versions.map(v=>{
    const pair=scaleFor(v.id,key);
    const value=pair?pair.join(' / '):v.id==='misha'?'CSS':['3xs','2xs','xs','sm'].includes(key)&&v.id!=='ds'?'SDK':'—';
-   return '<td>'+value+'</td>';
+   const actionSize=v.id==='ours'&&(key===listingRoles.action||key===listingRoles.pay);
+   return '<td>'+(actionSize?'<strong>'+value+'</strong>':value)+'</td>';
  }).join('')+'</tr>').join('');
  $('#bindingRows').closest('table').tHead.innerHTML='<tr><th scope="col">Элемент</th>'+columns+'</tr>';
  $('#role-device').textContent=(device==='phone'?'Телефон':'Ноутбук')+' · класс и видимая высота. Для сетки указана минимальная высота строки. Для Миши показаны размеры макета либо отмечена реконструкция.';
