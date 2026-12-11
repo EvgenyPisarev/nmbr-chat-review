@@ -36,6 +36,10 @@ function classTables(){
  $('#scaleRows').innerHTML=sizes.map(key=>'<tr><th scope="row"><code>'+key+'</code></th>'+versions.map(v=>{
    const pair=scaleFor(v.id,key);
    const value=pair?pair.join(' / '):v.id==='misha'?'CSS':['3xs','2xs','xs','sm'].includes(key)&&v.id!=='ds'?'SDK':'—';
+   if(key==='sm'&&['prod','ours','sasha'].includes(v.id)){
+     const inherited=v.id==='prod'?'SDK':value+' · SDK';
+     return '<td>'+inherited+'<br><small>Без переопределения</small></td>';
+   }
    const actionSize=v.id==='ours'&&(key===listingRoles.action||key===listingRoles.pay);
    return '<td>'+(actionSize?'<strong>'+value+'</strong>':value)+'</td>';
  }).join('')+'</tr>').join('');
