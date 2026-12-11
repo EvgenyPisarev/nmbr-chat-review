@@ -13,7 +13,7 @@
 .sasha .guest{height:24px;padding-block:0}
 .sasha .inline{height:26.25px;min-height:0}
 .sasha.laptop .inline{height:28px}
-.sasha #price-edit{min-width:3em;width:5em;flex:1;height:36px;border:1px solid #d5d5d9;border-radius:8px;text-align:center;background:white}
+#price-edit{min-width:3em;width:5em;flex:1;height:36px;border:1px solid #d5d5d9;border-radius:8px;text-align:center;background:white}
 .sasha.laptop #price-edit{height:32px}
 .selector-option{display:inline-flex;align-items:center;gap:8px;text-align:start;color:#191c30;position:relative}
 .mode-outline .selector-option{height:40px;padding:0 14px;border:1px solid #d9d4cf;background:white;border-radius:8px}
@@ -30,3 +30,8 @@
 .square{display:grid;place-items:center;width:16px;height:16px;flex:none;border-radius:4px;border:1.5px solid #90909a}
 [aria-pressed=true]>.square{background:#191c30;color:#fff;border-color:#191c30}
 .selector-option:disabled{opacity:.68}
+
+.mode-checks .selector-option{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#f0f0f1}
+.mode-checks .selector-option[aria-pressed=true]{color:white;background:#191c30}
+.checkmark-circle{display:grid;place-items:center;width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;flex:none}
+[aria-pressed=true]>.checkmark-circle{background:white;color:#191c30;border-color:white}

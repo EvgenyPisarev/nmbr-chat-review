@@ -5,7 +5,39 @@ const versions = [
   {id:'ours', name:'Наш вариант', source:'Предложение из обсуждения', action:40, choice:40, pay:40, field:40, tab:40, rail:40, composer:55},
   {id:'sasha', name:'Вариант Саши', source:'PR #822 · 11 декабря', action:40, choice:40, pay:52, field:44, tab:44, rail:48, composer:60}
 ];
+// Each SDK profile maps a size token to [phone, laptop] heights in CSS pixels.
+const controlScales = {
+  ds: {xs:[26,26],sm:[28,28],md:[30,32],lg:[36,36],xl:[48,48],'2xl':[44,44],'3xl':[48,48]},
+  misha: {},
+  prod: {md:[30,32],lg:[34,36],xl:[38,40],'2xl':[42,44],'3xl':[46,48]},
+  ours: {'3xs':[20.625,22],'2xs':[22.5,24],xs:[24.375,26],sm:[26.25,28],md:[40,40],lg:[40,40],xl:[40,40],'2xl':[44,44],'3xl':[40,40]},
+  sasha: {sm:[26.25,28],md:[36,32],lg:[40,36],xl:[44,40],'2xl':[48,44],'3xl':[52,48]}
+};
+const widgetRoles = {
+  action:['Основное действие · Continue', 'lg','3xl'],
+  soft:['Вторичное действие · Select manually','lg','3xl'],
+  noPets:['No pets · сразу подтверждает ответ','lg','3xl'],
+  choice:['Быстрый ответ · Entire place / Room','lg','lg'],
+  off:['Мультивыбор · питомцы и удобства','lg','lg'],
+  step:['Кнопки цены − / +, Match typical','lg',null],
+  priceField:['Поле цены','md',null],
+  field:['Поле ввода удобств','xl','xl'],
+  inlineLink:['How autopilot works, небольшие служебные действия','sm',null],
+  link:['See a landlord’s story в пейволе','2xl','2xl'],
+  pay:['Оплата · Start for $49 today','3xl','3xl']
+};
+function scaleFor(id,key,largePay=false){
+  if(id==='ours'&&largePay&&key==='3xl')return controlScales.sasha[key];
+  return controlScales[id][key];
+}
+function sizeClassFor(id,role,mode='compact'){
+  const key={on:'off',noPets:'soft',disabled:'step'}[role]||role;
+  const entry=widgetRoles[key];
+  if(!entry||id==='misha'||(id==='ours'&&['choice','off'].includes(key)))return null;
+  return id==='ds'?entry[2]:entry[1];
+}
 const selectorModes={
+  checks:{name:'Иконки с галочками',height:40,off:'#F0F0F1',on:'#191C30',free:'Контурная галочка в круге',chosen:'Заполненный круг с галочкой',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
   chips:{name:'Плашки',height:40,off:'#F0F0F1',on:'#191C30',free:'Серая плашка',chosen:'Тёмная плашка с белой галочкой',layout:'В ряд с переносом',none:'Розовая кнопка'},
   outline:{name:'Контур · Серёжа',height:40,off:'#FFFFFF',on:'#F5E9EF',free:'Белая кнопка с обводкой',chosen:'Розовый фон, сливовая галочка',layout:'В ряд, действия под разделителем',none:'Текстовая кнопка без заливки'},
   checklist:{name:'Список с галочками',height:48,off:'#FFFFFF',on:'#FFFFFF',free:'Серый пустой круг',chosen:'Зелёная галочка слева',layout:'Один пункт на строку',none:'Розовая кнопка'},
@@ -24,13 +56,16 @@ const screens = {
 };
 const labels = {priceField:'Поле цены',inlineLink:'How autopilot works',composerIcon:'Плюс и микрофон',menu:'Кнопка меню',signIn:'Плашка Sign in',noPets:'No pets',step:'Кнопки −/+',disabled:'Недоступный выбор',action:'Основное действие',soft:'Вторичное действие',pay:'Кнопка оплаты',choice:'Быстрый ответ',off:'Селектор без выбора',on:'Выбранный селектор',field:'Поле в карточке',tab:'Активная вкладка',rail:'Полоса вкладок',bubble:'Реплика пользователя',composer:'Нижнее поле',canvas:'Фон чата',gap:'Зазор между кнопками',link:'Ссылка в пейволе'};
 const sceneRoles={price:['priceField','inlineLink','step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
-function spec(id,device){
+function spec(id,device,largePay=false){
   const v={...versions.find(item=>item.id===id)};
   const prodStyle=id==='prod'||id==='sasha';
-  if(prodStyle&&device==='laptop') Object.assign(v,{action:36,choice:36,pay:48,field:40});
+  for(const role of ['action','choice','field','pay']){
+    const token=sizeClassFor(id,role),pair=token&&scaleFor(id,token,largePay);
+    if(pair)v[role]=pair[device==='phone'?0:1];
+  }
   if(id==='sasha'&&device==='laptop')v.composer=56;
   const warm=prodStyle||id==='ours';
-  const link=id==='misha'?40:device==='phone'&&prodStyle?(id==='sasha'?48:42):44;
+  const link=scaleFor(id,'2xl')?.[device==='phone'?0:1]??40;
   return {...v,prodStyle,link,warm,canvas:warm?'#F5F5EF':'#FFFFFF',bubble:warm?'#FFFFFF':id==='misha'?'#F0F0F1':'#F5F5EF',soft:prodStyle?'#EDEDED':'#F2EAEF',off:prodStyle||id==='ds'?'#EDEDED':'#F0F0F1',on:id==='ds'?'#F2EAEF':prodStyle?'#7F315B':'#191C30'};
 }
 function detail(role,v,device,mode='chips'){
@@ -51,7 +86,7 @@ function detail(role,v,device,mode='chips'){
   if(role==='bubble')val=v.id==='ours'?'от 40 px':v.id==='misha'?'40 px¹':v.prodStyle?(device==='laptop'?'40 px¹':'39 px¹'):'по тексту';
   if(role==='canvas')val=v.warm?'Тёплый':'Белый';
   if(role==='gap')val=v.id==='ds'?'8 px²':'8 px';
-  if(role==='link')val=v.link+' px'+(v.id==='ours'?'²':'');
+  if(role==='link')val=v.link+' px';
   if(role==='noPets')return {val:v.action+' px · действие',bg:v.soft,note:'сразу подтверждает'};
   if(role==='composer')note=v.id==='misha'?'для сравнения²':v.prodStyle?'ориентир, SDK':'одна строка';
   if(role==='composer'&&v.id==='sasha')note='замер превью · строка от верха 16 px';
