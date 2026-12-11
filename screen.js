@@ -54,7 +54,7 @@ function draw(m){
  const old=local, oldFocus=document.activeElement, focus=oldFocus?.id, cmdFocus=oldFocus?.dataset?.cmd, valueFocus=oldFocus?.dataset?.value;
  const sel=focus==='draft'||focus==='input'?[oldFocus.selectionStart,oldFocus.selectionEnd]:null;
  const feed=app.querySelector('.feed'),scroll=feed?.scrollTop||0;
- local=m.state;mode=m.id==='ours'&&Object.hasOwn(selectorModes,m.mode)?m.mode:'chips';device=m.device;measured=m.measured;v=spec(m.id,device,m.largePay);v.priceField=scaleFor(v.id,'md')?.[device==='phone'?0:1];v.inlineLink=['ours','sasha'].includes(v.id)?scaleFor(v.id,'sm')[device==='phone'?0:1]:null;
+ local=m.state;mode=m.id==='ours'&&Object.hasOwn(selectorModes,m.mode)?m.mode:'chips';device=m.device;measured=m.measured;v=spec(m.id,device,m.largePay,local.scene);
  if(v.inlineLink)document.body.style.setProperty('--inline-link',v.inlineLink+'px');
  else document.body.style.removeProperty('--inline-link');
  if(v.id==='ours'&&m.white)Object.assign(v,{warm:false,canvas:'#fff',bubble:'#F5F5EF'});

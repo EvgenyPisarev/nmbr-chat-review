@@ -5,8 +5,8 @@ const versions = [
   {id:'ours', name:'Наш вариант', source:'Выбранный вариант · 11 декабря', action:40, choice:40, pay:52, field:44, tab:40, rail:40, composer:55},
   {id:'sasha', name:'Вариант Саши', source:'PR #822 · 11 декабря', action:40, choice:40, pay:52, field:44, tab:44, rail:48, composer:60}
 ];
-// Listing roles from nmbr-design-system at 049241d535fa0c0a895666bf0df6396f7d20078c.
-const listingRoles={action:'lg',soft:'lg',pay:'3xl',choice:'lg',off:'lg',link:'2xl'};
+// Comparison proposal based on the pinned listing profile, with four additional lg roles.
+const listingRoles={action:'lg',soft:'lg',pay:'3xl',choice:'lg',off:'lg',link:'lg',priceField:'lg',inlineLink:'lg',field:'lg'};
 const defaultSelector='grayCheck';
 // Each SDK profile maps a size token to [phone, laptop] heights in CSS pixels.
 const sashaScale={sm:[26.25,28],md:[36,32],lg:[40,36],xl:[44,40],'2xl':[48,44],'3xl':[52,48]};
@@ -63,17 +63,17 @@ const screens = {
 const labels = {priceField:'Поле цены',inlineLink:'How autopilot works',composerIcon:'Плюс и микрофон',menu:'Кнопка меню',signIn:'Плашка Sign in',noPets:'No pets',step:'Кнопки −/+',disabled:'Недоступный выбор',action:'Основное действие',soft:'Вторичное действие',pay:'Кнопка оплаты',choice:'Быстрый ответ',off:'Селектор без выбора',on:'Выбранный селектор',field:'Поле в карточке',tab:'Активная вкладка',rail:'Полоса вкладок',bubble:'Реплика пользователя',composer:'Нижнее поле',canvas:'Фон чата',gap:'Зазор между кнопками',link:'Ссылка в пейволе'};
 const sceneRoles={price:['priceField','inlineLink','step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
 function selectorHeight(mode,choiceHeight){return selectorModes[mode].height??choiceHeight;}
-function spec(id,device,largePay=true){
+function spec(id,device,largePay=true,scene){
   const v={...versions.find(item=>item.id===id)};
   const prodStyle=id==='prod'||id==='sasha';
-  for(const role of ['action','choice','field','pay']){
-    const token=sizeClassFor(id,role),pair=token&&scaleFor(id,token);
+  for(const role of ['action','choice','field','pay','priceField','inlineLink','link']){
+    const token=id==='ours'&&role==='field'&&scene==='start'?'xl':sizeClassFor(id,role),pair=token&&scaleFor(id,token);
     if(pair)v[role]=pair[device==='phone'?0:1];
   }
   if(id==='ours'&&!largePay)v.pay=40;
   if(id==='sasha'&&device==='laptop')v.composer=56;
   const warm=prodStyle||id==='ours';
-  const link=scaleFor(id,'2xl')?.[device==='phone'?0:1]??40;
+  const link=v.link??40;
   return {...v,prodStyle,link,warm,canvas:warm?'#F5F5EF':'#FFFFFF',bubble:warm?'#FFFFFF':id==='misha'?'#F0F0F1':'#F5F5EF',soft:prodStyle?'#EDEDED':'#F2EAEF',off:prodStyle||id==='ds'?'#EDEDED':'#F0F0F1',on:id==='ds'?'#F2EAEF':prodStyle?'#7F315B':'#191C30'};
 }
 function detail(role,v,device,mode=defaultSelector){
