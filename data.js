@@ -1,0 +1,63 @@
+const versions = [
+  {id:'ds', name:'Дизайн-система', source:'Контракт · 16 ноября', action:48, choice:36, pay:48, field:48, tab:44, rail:48, composer:52},
+  {id:'misha', name:'Макет Миши', source:'Предложение · 11 декабря', action:40, choice:36, pay:40, field:40, tab:36, rail:44, composer:55},
+  {id:'prod', name:'Прод', source:'nmbr.homes · 11 декабря', action:34, choice:34, pay:46, field:38, tab:44, rail:48, composer:55},
+  {id:'ours', name:'Наш вариант', source:'Предложение из обсуждения', action:40, choice:40, pay:40, field:40, tab:40, rail:40, composer:55}
+];
+const screens = {
+  start:['Адрес','Начало чата','Поле адреса и два действия в одной карточке. Введите ZIP или откройте тур.'],
+  duplicate:['Развилка','Продолжение объявления','Два действия на всю ширину. Сравните фон вторичной кнопки и иконку перехода.'],
+  room:['Тип жилья','Быстрый ответ','Нажмите Entire place или Room. Сравните высоту кнопки и отправленной реплики.'],
+  baths:['Ванные','Ряд быстрых ответов','Шесть вариантов показывают перенос на вторую строку и состояние после ответа.'],
+  amenities:['Удобства','Поле и ручной выбор','Сравните поле в карточке с нижним полем чата. Select manually открывает мультиселектор.'],
+  pets:['Питомцы','Мультиселектор','В «Нашем варианте» нажмите No pets, затем Continue. При выборе питомца отметка No pets снимается.'],
+  price:['Цена','Настройка цены','Шаг 50 долларов, кнопки −/+, недоступное действие и ссылка. Цифры демонстрационные.'],
+  tour:['Тур','Середина чата','Длинная реплика, текст карточки, основное и вторичное действие.'],
+  pay:['Оплата','Пейвол','Полноширинная кнопка оплаты, текстовая ссылка и цена из примера Миши.']
+};
+const labels = {noPets:'No pets',step:'Кнопки −/+',disabled:'Недоступный выбор',action:'Основное действие',soft:'Вторичное действие',pay:'Кнопка оплаты',choice:'Быстрый ответ',off:'Селектор без выбора',on:'Выбранный селектор',field:'Поле в карточке',tab:'Активная вкладка',rail:'Полоса вкладок',bubble:'Реплика пользователя',composer:'Нижнее поле',canvas:'Фон чата',gap:'Зазор между кнопками',link:'Ссылка в пейволе'};
+const sceneRoles={price:['step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
+function spec(id,device){
+  const v={...versions.find(item=>item.id===id)};
+  if(id==='prod'&&device==='laptop') Object.assign(v,{action:36,choice:36,pay:48,field:40});
+  const warm=['prod','ours'].includes(id);
+  return {...v,warm,canvas:warm?'#F5F5EF':'#FFFFFF',bubble:warm?'#FFFFFF':id==='misha'?'#F0F0F1':'#F5F5EF',soft:id==='prod'?'#EDEDED':'#F2EAEF',off:id==='prod'||id==='ds'?'#EDEDED':'#F0F0F1',on:id==='ds'?'#F2EAEF':id==='prod'?'#7F315B':'#191C30'};
+}
+function detail(role,v,device){
+  const dims={step:v.choice,disabled:v.choice,action:v.action,soft:v.action,choice:v.choice,off:v.choice,on:v.choice,pay:v.pay,field:v.field,tab:v.tab,rail:v.rail,composer:v.composer};
+  const bg={action:'#7F315B',pay:'#7F315B',soft:v.soft,choice:v.off,off:v.off,on:v.on,field:'#FFFFFF',tab:'#FFFFFF',bubble:v.bubble,composer:'#FFFFFF',canvas:v.canvas};
+  let val=dims[role]+' px', note='';
+  if(role==='step'||role==='disabled')note=v.id==='prod'?'по коду': 'по аналогии²';
+  if(role==='bubble')val=v.id==='ours'?'от 40 px':v.id==='misha'?'40 px¹':v.id==='prod'?(device==='laptop'?'40 px¹':'39 px¹'):'по тексту';
+  if(role==='canvas')val=v.warm?'Тёплый':'Белый';
+  if(role==='gap')val=v.id==='ds'?'8 px²':'8 px';
+  if(role==='link')val=v.id==='prod'?(device==='laptop'?'44 px':'42 px'):v.id==='ds'?'44 px':v.id==='misha'?'40 px':'44 px²';
+  if(role==='noPets')return v.id==='ours'
+    ? {val:'40 px · выбор',bg:v.off,note:'исключает остальных; затем Continue'}
+    : {val:v.action+' px · действие',bg:v.soft,note:'сразу подтверждает'};
+  if(role==='composer')note=v.id==='misha'?'для сравнения²':v.id==='prod'?'ориентир, SDK':'одна строка';
+  if(role==='on')note='с галочкой';
+  if(role==='off')note=v.id==='prod'?'контурная галочка':'без галочки';
+  return {val, bg:bg[role],note};
+}
+const pathData={
+ home:'M3 10 12 3l9 7 M5 10v11h14V10 M9 21v-8h6v8',
+ chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+ list:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',
+ mail:'M3 5h18v14H3z M3 6l9 7 9-7',back:'m15 4-8 8 8 8', next:'m9 5 7 7-7 7',
+ menu:'M5 8h14M5 16h14', plus:'M12 3v18M3 12h18',mic:'M8 11V6a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0z M4 11a8 8 0 0 0 16 0M12 19v3M8 22h8',
+ send:'M12 20V4m-7 7 7-7 7 7',check:'m4 12 5 5L20 6',circle:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0z m-15 0 3 3 6-7',
+ paw:'M5 6a2 3 0 1 0 0 .1M10 4a2 3 0 1 0 0 .1M16 5a2 3 0 1 0 0 .1M20 9a2 2.5 0 1 0 0 .1M6 17c0-2 3-7 6-7s7 5 7 8c0 3-3 3-5 2-3-1-4 1-6 0-1-.4-2-1-2-3z',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0z M12 11v6M12 7h.01',
+ pin:'M19 9c0 6-7 12-7 12S5 15 5 9a7 7 0 0 1 14 0z M14.5 9a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z',
+ key:'M13 9a5 5 0 1 1-5-5 5 5 0 0 1 5 5z M10 13l8 8 3-3-2-2-2 1-1-3',
+ amen:'M2 12c2-10 18-10 20 0H2zm10 0v9m-6 0h12',bath:'M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z M5 12V6a3 3 0 0 1 6 0M6 21l1-2m10 0 1 2',
+ external:'M14 3h7v7m0-7L10 14M10 5H4v15h15v-7', calendar:'M3 5h18v16H3z M3 10h18M8 3v4m8-4v4',
+ photo:'M3 3h18v18H3z M3 18l6-6 4 4 3-4 5 5',mobile:'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM10 19h4', laptop:'M3 4h18v13H3zM1 20h22',
+ expand:'M14 3h7v7M21 3l-8 8M3 14v7h7m-7 0 8-8', reset:'M3 10a9 9 0 1 1 1 7M3 4v6h6', adjust:'M3 6h7m4 0h7M3 17h12m4 0h2M10 3v6m5 5v6',
+ user:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0z M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0z M5 19c1-5 13-5 14 0',
+ close:'m5 5 14 14m0-14L5 19'
+};
+const icon=(name,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+pathData[name]+'"/></svg>';
+function fresh(scene){return {scene,tab:'Chat',price:6000,noPets:false,pets:['Cats'],amen:[],manual:false,input:'',draft:'',reply:'',picked:'',result:'',record:false,attach:false};}
+function esc(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
