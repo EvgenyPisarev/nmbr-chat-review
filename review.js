@@ -2,9 +2,9 @@ const $=q=>document.querySelector(q);
 const params=new URLSearchParams(location.search);
 let device=params.get('device')==='laptop'?'laptop':'phone';
 let state=fresh(Object.hasOwn(screens,params.get('scene'))?params.get('scene'):'pets');
-let current=versions.some(v=>v.id===params.get('version'))?params.get('version'):'ds';
+let current=versions.some(v=>v.id===params.get('version'))?params.get('version'):'ours';
 let measured=false, white=false;
-let mode=Object.hasOwn(selectorModes,params.get('selector'))?params.get('selector'):'chips';
+let mode=Object.hasOwn(selectorModes,params.get('selector'))?params.get('selector'):'compact';
 const modeOptions=Object.entries(selectorModes).map(([k,v])=>'<option value="'+k+'">'+v.name+'</option>').join('');
 function setMode(value){
  if(!Object.hasOwn(selectorModes,value))return;
@@ -13,12 +13,12 @@ function setMode(value){
 }
 const zoom=$('#zoom');
 const dims=()=>device==='phone'?[393,690]:[1440,840];
-function syncUrl(){const p=new URLSearchParams({scene:state.scene,device,version:current});if(mode!=='chips')p.set('selector',mode);history.replaceState(null,'','?'+p);}
+function syncUrl(){const p=new URLSearchParams({scene:state.scene,device,version:current});p.set('selector',mode);history.replaceState(null,'','?'+p);}
 function send(frame){if(frame.contentWindow)frame.contentWindow.postMessage({kind:'render',id:frame.dataset.id,device,state,measured,white,mode},location.origin);}
 function broadcast(){document.querySelectorAll('iframe').forEach(send);}
 function grid(){
   document.body.classList.toggle('laptop',device==='laptop');
-  $('#grid').innerHTML=versions.map((v,i)=>'<article class="column '+(current===v.id?'current':'')+'" data-col="'+v.id+'"><div class="colhead"><div><h3><span class="id">0'+(i+1)+'</span>'+v.name+'</h3><small>'+v.source+'</small></div><button data-zoom="'+v.id+'" title="Открыть в масштабе 1:1" aria-label="Развернуть '+v.name+'">'+icon('expand',15)+'</button></div>'+(v.id==='ours'?'<label class="mode-picker">Селекторы <select id="mode">'+modeOptions+'</select></label>':'')+'<div class="screenbox"><div class="viewport"><iframe src="screen.html?r=6c" title="'+v.name+'" data-id="'+v.id+'"></iframe></div></div><div class="colmeta"><span class="scale"></span>'+(v.id==='ours'?'<select id="canvas" aria-label="Пара цветов нашего варианта"><option value="warm">Тёплый фон · белая реплика</option><option value="white">Белый фон · серая реплика</option></select>':'')+'</div></article>').join('');
+  $('#grid').innerHTML=versions.map((v,i)=>'<article class="column '+(current===v.id?'current':'')+'" data-col="'+v.id+'"><div class="colhead"><div><h3><span class="id">0'+(i+1)+'</span>'+v.name+'</h3><small>'+v.source+'</small></div><button data-zoom="'+v.id+'" title="Открыть в масштабе 1:1" aria-label="Развернуть '+v.name+'">'+icon('expand',15)+'</button></div>'+(v.id==='ours'?'<label class="mode-picker">Селекторы <select id="mode">'+modeOptions+'</select></label>':'')+'<div class="screenbox"><div class="viewport"><iframe src="screen.html?r=7g" title="'+v.name+'" data-id="'+v.id+'"></iframe></div></div><div class="colmeta"><span class="scale"></span>'+(v.id==='ours'?'<select id="canvas" aria-label="Пара цветов нашего варианта"><option value="warm">Тёплый фон · белая реплика</option><option value="white">Белый фон · серая реплика</option></select>':'')+'</div></article>').join('');
   $('#mode').value=mode;$('#zoomMode').innerHTML=modeOptions;$('#zoomMode').value=mode;
   $('#canvas').value=white?'white':'warm';
   document.querySelectorAll('.viewport').forEach(el=>observer.observe(el));
@@ -44,7 +44,7 @@ function controls(){
 }
 function scene(id){state=fresh(id);controls();broadcast();}
 function setCurrent(id){current=id;document.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('current',x.dataset.col===id));$('#mobile-pager select').value=id;syncUrl();}
-function focusVersion(id){setCurrent(id);$('#zoomModeWrap').hidden=id!=='ours';const f=$('#zoom iframe');f.dataset.id=id;$('#zoomVersion').value=id;$('#zoomScene').value=state.scene;const [w,h]=dims();Object.assign(f.style,{width:w+'px',height:h+'px'});if(!f.getAttribute('src'))f.src='screen.html?r=6c';if(!zoom.open)zoom.showModal();send(f);}
+function focusVersion(id){setCurrent(id);$('#zoomModeWrap').hidden=id!=='ours';const f=$('#zoom iframe');f.dataset.id=id;$('#zoomVersion').value=id;$('#zoomScene').value=state.scene;const [w,h]=dims();Object.assign(f.style,{width:w+'px',height:h+'px'});if(!f.getAttribute('src'))f.src='screen.html?r=7g';if(!zoom.open)zoom.showModal();send(f);}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.mode){setCurrent('ours');setMode(b.dataset.mode);return;}
  if(b.dataset.device){device=b.dataset.device;document.body.classList.toggle('laptop',device==='laptop');controls();document.querySelectorAll('.viewport').forEach(scale);broadcast();}
