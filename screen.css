@@ -11,12 +11,11 @@
 .sasha .compose button{height:var(--action);width:var(--action);flex:0 0 var(--action);min-width:0;min-height:0}
 .sasha .menudot{width:44px;height:44px}
 .sasha .guest{height:24px;padding-block:0}
-.sasha .inline{height:26.25px;min-height:0}
-.sasha.laptop .inline{height:28px}
+.ours .inline,.sasha .inline{height:var(--inline-link);min-height:0}
 #price-edit{min-width:3em;width:5em;flex:1;height:36px;border:1px solid #d5d5d9;border-radius:8px;text-align:center;background:white}
 .sasha.laptop #price-edit{height:32px}
 .selector-option{display:inline-flex;align-items:center;gap:8px;text-align:start;color:#191c30;position:relative}
-.mode-outline .selector-option{height:40px;padding:0 14px;border:1px solid #d9d4cf;background:white;border-radius:8px}
+.mode-outline .selector-option{height:var(--choice);padding:0 14px;border:1px solid #d9d4cf;background:white;border-radius:8px}
 .mode-outline .selector-option[aria-pressed=true]{color:#732a54;background:#f5e9ef;border-color:#deb6c9;font-weight:600}
 .mode-outline .selector-row+.row{padding-top:12px;margin-top:4px;border-top:1px solid #e8e4e0}
 .mode-outline [data-cmd=none]{background:transparent;color:#383333;box-shadow:none}
@@ -31,7 +30,7 @@
 [aria-pressed=true]>.square{background:#191c30;color:#fff;border-color:#191c30}
 .selector-option:disabled{opacity:.68}
 
-.mode-grayCheck .selector-option,.mode-checks .selector-option{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#f0f0f1}
+.mode-grayCheck .selector-option,.mode-checks .selector-option{min-height:var(--choice);padding:0 14px;border:0;border-radius:999px;background:#f0f0f1}
 .mode-checks .selector-option[aria-pressed=true]{color:white;background:#191c30}
  .checkmark-circle{display:inline-flex;font-size:1em;flex:none}
 .mode-grayCheck .selector-option[aria-pressed=true]{color:#191c30;background:#f0f0f1}

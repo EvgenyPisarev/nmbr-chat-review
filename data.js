@@ -2,18 +2,20 @@ const versions = [
   {id:'ds', name:'Дизайн-система', source:'Контракт · 16 ноября', action:48, choice:36, pay:48, field:48, tab:44, rail:48, composer:52},
   {id:'misha', name:'Макет Миши', source:'Предложение · 11 декабря', action:40, choice:36, pay:40, field:40, tab:36, rail:44, composer:55},
   {id:'prod', name:'Прод', source:'nmbr.homes · 11 декабря', action:34, choice:34, pay:46, field:38, tab:44, rail:48, composer:55},
-  {id:'ours', name:'Наш вариант', source:'Предложение из обсуждения', action:40, choice:40, pay:40, field:40, tab:40, rail:40, composer:55},
+  {id:'ours', name:'Наш вариант', source:'Выбранный вариант · 11 декабря', action:40, choice:40, pay:52, field:44, tab:40, rail:40, composer:55},
   {id:'sasha', name:'Вариант Саши', source:'PR #822 · 11 декабря', action:40, choice:40, pay:52, field:44, tab:44, rail:48, composer:60}
 ];
-// Listing profile snapshot from design-system PR #14 (3636e2a).
-const listingProfile={"roles": {"primaryAction": "lg", "secondaryAction": "lg", "checkout": "3xl", "choice": "lg", "selectedChoice": "lg", "storyLink": "2xl"}, "heights": {"md": 40, "lg": 40, "xl": 40, "2xl": 44, "3xl": 40}};
+// Listing roles from nmbr-design-system at 049241d535fa0c0a895666bf0df6396f7d20078c.
+const listingRoles={action:'lg',soft:'lg',pay:'3xl',choice:'lg',off:'lg',link:'2xl'};
+const defaultSelector='grayCheck';
 // Each SDK profile maps a size token to [phone, laptop] heights in CSS pixels.
+const sashaScale={sm:[26.25,28],md:[36,32],lg:[40,36],xl:[44,40],'2xl':[48,44],'3xl':[52,48]};
 const controlScales = {
   ds: {xs:[26,26],sm:[28,28],md:[30,32],lg:[36,36],xl:[48,48],'2xl':[44,44],'3xl':[48,48]},
   misha: {},
   prod: {md:[30,32],lg:[34,36],xl:[38,40],'2xl':[42,44],'3xl':[46,48]},
-  ours: {'3xs':[20.625,22],'2xs':[22.5,24],xs:[24.375,26],sm:[26.25,28],...Object.fromEntries(Object.entries(listingProfile.heights).map(([k,h])=>[k,[h,h]]))},
-  sasha: {sm:[26.25,28],md:[36,32],lg:[40,36],xl:[44,40],'2xl':[48,44],'3xl':[52,48]}
+  ours: {'3xs':[20.625,22],'2xs':[22.5,24],xs:[24.375,26],...sashaScale},
+  sasha: sashaScale
 };
 const widgetRoles = {
   action:['Основное действие · Continue', 'lg','3xl'],
@@ -28,25 +30,24 @@ const widgetRoles = {
   link:['See a landlord’s story в пейволе','2xl','2xl'],
   pay:['Оплата · Start for $49 today','3xl','3xl']
 };
-function scaleFor(id,key,largePay=false){
-  if(id==='ours'&&largePay&&key==='3xl')return controlScales.sasha[key];
+function scaleFor(id,key){
   return controlScales[id][key];
 }
-function sizeClassFor(id,role,mode='compact'){
+function sizeClassFor(id,role,mode=defaultSelector){
   const key={on:'off',noPets:'soft',disabled:'step'}[role]||role;
   const entry=widgetRoles[key];
-  if(!entry||id==='misha'||(id==='ours'&&['choice','off'].includes(key)))return null;
-  const oursRole={action:'primaryAction',soft:'secondaryAction',pay:'checkout',link:'storyLink'}[key];
-  if(id==='ours'&&oursRole)return listingProfile.roles[oursRole];
+  if(!entry||id==='misha')return null;
+  if(id==='ours'&&['choice','off'].includes(key)&&selectorModes[mode].height)return null;
+  if(id==='ours'&&listingRoles[key])return listingRoles[key];
   return id==='ds'?entry[2]:entry[1];
 }
 const selectorModes={
-  grayCheck:{name:'Серые плашки с галочкой',height:40,off:'#F0F0F1',on:'#F0F0F1',free:'Серая плашка без иконки',chosen:'Серая плашка с галочкой ChatKit',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
-  checks:{name:'Иконки с галочками',height:40,off:'#F0F0F1',on:'#191C30',free:'Контурная галочка в круге',chosen:'Заполненный круг с галочкой',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
-  chips:{name:'Плашки',height:40,off:'#F0F0F1',on:'#191C30',free:'Серая плашка',chosen:'Тёмная плашка с белой галочкой',layout:'В ряд с переносом',none:'Розовая кнопка'},
-  outline:{name:'Контур · Серёжа',height:40,off:'#FFFFFF',on:'#F5E9EF',free:'Белая кнопка с обводкой',chosen:'Розовый фон, сливовая галочка',layout:'В ряд, действия под разделителем',none:'Текстовая кнопка без заливки'},
+  grayCheck:{name:'Серые плашки с галочкой',off:'#F0F0F1',on:'#F0F0F1',free:'Серая плашка без иконки',chosen:'Серая плашка с галочкой ChatKit',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
+  checks:{name:'Иконки с галочками',off:'#F0F0F1',on:'#191C30',free:'Контурная галочка в круге',chosen:'Заполненный круг с галочкой',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
+  chips:{name:'Плашки',off:'#F0F0F1',on:'#191C30',free:'Серая плашка',chosen:'Тёмная плашка с белой галочкой',layout:'В ряд с переносом',none:'Розовая кнопка'},
+  outline:{name:'Контур · Серёжа',off:'#FFFFFF',on:'#F5E9EF',free:'Белая кнопка с обводкой',chosen:'Розовый фон, сливовая галочка',layout:'В ряд, действия под разделителем',none:'Текстовая кнопка без заливки'},
   checklist:{name:'Список с галочками',height:48,off:'#FFFFFF',on:'#FFFFFF',free:'Серый пустой круг',chosen:'Зелёная галочка слева',layout:'Один пункт на строку',none:'Розовая кнопка'},
-  compact:{name:'Компактная сетка',height:32,off:'#FFFFFF',on:'#FFFFFF',free:'Пустой квадрат у подписи',chosen:'Тёмный квадрат с белой галочкой',layout:'Две колонки, строка 32 px',none:'Розовая кнопка'}
+  compact:{name:'Компактная сетка',height:32,off:'#FFFFFF',on:'#FFFFFF',free:'Пустой квадрат у подписи',chosen:'Тёмный квадрат с белой галочкой',layout:'Две колонки',none:'Розовая кнопка'}
 };
 const screens = {
   start:['Адрес','Начало чата','Поле адреса и два действия в одной карточке. Введите ZIP или откройте тур.'],
@@ -61,24 +62,26 @@ const screens = {
 };
 const labels = {priceField:'Поле цены',inlineLink:'How autopilot works',composerIcon:'Плюс и микрофон',menu:'Кнопка меню',signIn:'Плашка Sign in',noPets:'No pets',step:'Кнопки −/+',disabled:'Недоступный выбор',action:'Основное действие',soft:'Вторичное действие',pay:'Кнопка оплаты',choice:'Быстрый ответ',off:'Селектор без выбора',on:'Выбранный селектор',field:'Поле в карточке',tab:'Активная вкладка',rail:'Полоса вкладок',bubble:'Реплика пользователя',composer:'Нижнее поле',canvas:'Фон чата',gap:'Зазор между кнопками',link:'Ссылка в пейволе'};
 const sceneRoles={price:['priceField','inlineLink','step','disabled','action','soft'],start:['field','action','soft'],duplicate:['action','soft','gap'],room:['choice','bubble'],baths:['choice','gap','bubble'],amenities:['field','action','soft','off','on'],pets:['off','on','noPets','action','bubble'],tour:['bubble','action','soft'],pay:['pay','link','bubble']};
-function spec(id,device,largePay=false){
+function selectorHeight(mode,choiceHeight){return selectorModes[mode].height??choiceHeight;}
+function spec(id,device,largePay=true){
   const v={...versions.find(item=>item.id===id)};
   const prodStyle=id==='prod'||id==='sasha';
   for(const role of ['action','choice','field','pay']){
-    const token=sizeClassFor(id,role),pair=token&&scaleFor(id,token,largePay);
+    const token=sizeClassFor(id,role),pair=token&&scaleFor(id,token);
     if(pair)v[role]=pair[device==='phone'?0:1];
   }
+  if(id==='ours'&&!largePay)v.pay=40;
   if(id==='sasha'&&device==='laptop')v.composer=56;
   const warm=prodStyle||id==='ours';
   const link=scaleFor(id,'2xl')?.[device==='phone'?0:1]??40;
   return {...v,prodStyle,link,warm,canvas:warm?'#F5F5EF':'#FFFFFF',bubble:warm?'#FFFFFF':id==='misha'?'#F0F0F1':'#F5F5EF',soft:prodStyle?'#EDEDED':'#F2EAEF',off:prodStyle||id==='ds'?'#EDEDED':'#F0F0F1',on:id==='ds'?'#F2EAEF':prodStyle?'#7F315B':'#191C30'};
 }
-function detail(role,v,device,mode='chips'){
+function detail(role,v,device,mode=defaultSelector){
   if (v.id==='ours'&&['choice','off','on'].includes(role)){
     const m=selectorModes[mode],on=role==='on';
-    return {val:m.height+' px',bg:on?m.on:m.off,note:on?m.chosen:m.free};
+    return {val:(mode==='compact'?'от ':'')+selectorHeight(mode,v.choice)+' px',bg:on?m.on:m.off,note:on?m.chosen:m.free};
   }
-  if(v.id==='ours'&&role==='noPets'&&mode==='outline')return {val:'40 px · действие',bg:'#FFFFFF',note:'без заливки · сразу подтверждает'};
+  if(v.id==='ours'&&role==='noPets'&&mode==='outline')return {val:v.action+' px',bg:'#FFFFFF',note:'без заливки · сразу подтверждает'};
   if(['priceField','inlineLink','composerIcon','menu','signIn'].includes(role)){
     if(v.id!=='sasha')return {val:'—',note:'размер отдельно не сверялся'};
     const phone=device==='phone', sizes={priceField:phone?36:32,inlineLink:phone?26.25:28,composerIcon:phone?40:36,menu:44,signIn:24};
