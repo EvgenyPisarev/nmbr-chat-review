@@ -5,12 +5,14 @@ const versions = [
   {id:'ours', name:'Наш вариант', source:'Предложение из обсуждения', action:40, choice:40, pay:40, field:40, tab:40, rail:40, composer:55},
   {id:'sasha', name:'Вариант Саши', source:'PR #822 · 11 декабря', action:40, choice:40, pay:52, field:44, tab:44, rail:48, composer:60}
 ];
+// Listing profile snapshot from design-system PR #14 (3636e2a).
+const listingProfile={"roles": {"primaryAction": "lg", "secondaryAction": "lg", "checkout": "3xl", "choice": "lg", "selectedChoice": "lg", "storyLink": "2xl"}, "heights": {"md": 40, "lg": 40, "xl": 40, "2xl": 44, "3xl": 40}};
 // Each SDK profile maps a size token to [phone, laptop] heights in CSS pixels.
 const controlScales = {
   ds: {xs:[26,26],sm:[28,28],md:[30,32],lg:[36,36],xl:[48,48],'2xl':[44,44],'3xl':[48,48]},
   misha: {},
   prod: {md:[30,32],lg:[34,36],xl:[38,40],'2xl':[42,44],'3xl':[46,48]},
-  ours: {'3xs':[20.625,22],'2xs':[22.5,24],xs:[24.375,26],sm:[26.25,28],md:[40,40],lg:[40,40],xl:[40,40],'2xl':[44,44],'3xl':[40,40]},
+  ours: {'3xs':[20.625,22],'2xs':[22.5,24],xs:[24.375,26],sm:[26.25,28],...Object.fromEntries(Object.entries(listingProfile.heights).map(([k,h])=>[k,[h,h]]))},
   sasha: {sm:[26.25,28],md:[36,32],lg:[40,36],xl:[44,40],'2xl':[48,44],'3xl':[52,48]}
 };
 const widgetRoles = {
@@ -34,9 +36,12 @@ function sizeClassFor(id,role,mode='compact'){
   const key={on:'off',noPets:'soft',disabled:'step'}[role]||role;
   const entry=widgetRoles[key];
   if(!entry||id==='misha'||(id==='ours'&&['choice','off'].includes(key)))return null;
+  const oursRole={action:'primaryAction',soft:'secondaryAction',pay:'checkout',link:'storyLink'}[key];
+  if(id==='ours'&&oursRole)return listingProfile.roles[oursRole];
   return id==='ds'?entry[2]:entry[1];
 }
 const selectorModes={
+  grayCheck:{name:'Серые плашки с галочкой',height:40,off:'#F0F0F1',on:'#F0F0F1',free:'Серая плашка без иконки',chosen:'Серая плашка с галочкой ChatKit',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
   checks:{name:'Иконки с галочками',height:40,off:'#F0F0F1',on:'#191C30',free:'Контурная галочка в круге',chosen:'Заполненный круг с галочкой',layout:'Плашки в ряд с переносом',none:'Розовая кнопка'},
   chips:{name:'Плашки',height:40,off:'#F0F0F1',on:'#191C30',free:'Серая плашка',chosen:'Тёмная плашка с белой галочкой',layout:'В ряд с переносом',none:'Розовая кнопка'},
   outline:{name:'Контур · Серёжа',height:40,off:'#FFFFFF',on:'#F5E9EF',free:'Белая кнопка с обводкой',chosen:'Розовый фон, сливовая галочка',layout:'В ряд, действия под разделителем',none:'Текстовая кнопка без заливки'},
